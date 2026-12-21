@@ -8,6 +8,7 @@ project(LunaAutoFWC VERSION 1.0.0)
 add_library(${PROJECT_NAME} SHARED
     src/main.cpp
     src/FrameWindowEngine.cpp
+    src/MacroImporter.cpp
 )
 
 if (NOT DEFINED ENV{GEODE_SDK})
