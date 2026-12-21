@@ -1,7 +1,7 @@
 #include "FrameWindowEngine.hpp"
-#include <sstream>
-#include <iomanip>
 #include <algorithm>
+#include <iomanip>
+#include <sstream>
 
 FrameWindowEngine& FrameWindowEngine::get() {
     static FrameWindowEngine instance;
@@ -10,6 +10,10 @@ FrameWindowEngine& FrameWindowEngine::get() {
 
 void FrameWindowEngine::reset() {
     m_clicks.clear();
+}
+
+void FrameWindowEngine::loadMacro(const std::vector<ClickEntry>& inputs) {
+    m_clicks = inputs;
 }
 
 void FrameWindowEngine::recordInput(int64_t frame, double time, int button, bool isPress, bool player2) {
@@ -29,21 +33,36 @@ void FrameWindowEngine::setWindowForLastClick(double windowFrames) {
     }
 }
 
+void FrameWindowEngine::setWindowForClick(size_t index, double windowFrames) {
+    if (index < m_clicks.size()) {
+        m_clicks[index].windowFrames = windowFrames;
+    }
+}
+
 BucketSummary FrameWindowEngine::computeBuckets(bool countReleases) const {
     BucketSummary summary;
     double weightedSum = 0.0;
 
     for (const auto& click : m_clicks) {
-        if (!countReleases && !click.isPress) continue;
+        if (!countReleases && !click.isPress) {
+            continue;
+        }
         summary.totalClicks++;
 
         double w = click.windowFrames;
-        if (w <= 0.0) continue; // Unscanned
+        if (w <= 0.0) {
+            continue; // Unscanned
+        }
 
-        if (w <= 1.05) summary.framePerfects++;
-        else if (w <= 2.05) summary.twoFrames++;
-        else if (w <= 4.05) summary.threeToFour++;
-        else summary.fivePlus++;
+        if (w <= 1.05) {
+            summary.framePerfects++;
+        } else if (w <= 2.05) {
+            summary.twoFrames++;
+        } else if (w <= 4.05) {
+            summary.threeToFour++;
+        } else {
+            summary.fivePlus++;
+        }
 
         weightedSum += (1.0 / std::max(w, 0.25));
     }
@@ -54,7 +73,11 @@ BucketSummary FrameWindowEngine::computeBuckets(bool countReleases) const {
     return summary;
 }
 
-std::string FrameWindowEngine::formatBucketText(bool countReleases, bool showDecimals, const std::string& preset) const {
+std::string FrameWindowEngine::formatBucketText(
+    bool countReleases,
+    bool showDecimals,
+    const std::string& preset
+) const {
     auto b = computeBuckets(countReleases);
     std::ostringstream oss;
 
