@@ -8,7 +8,7 @@
     },
     "id": "luna5941gameryt.auto-frame-window-counter",
     "name": "Luna's Auto Frame Window Counter",
-    "version": "v1.0.0",
+    "version": "v0.1.0",
     "developers": ["Luna5941GamerYT"],
     "description": "Automatically measures, buckets, and displays frame windows and frame perfects across all platforms.",
     "tags": ["utility", "gameplay", "interface"],
