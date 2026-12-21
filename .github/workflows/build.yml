@@ -1,0 +1,31 @@
+name: Build Geode Mod
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: win
+          - target: macintel
+          - target: macm1
+          - target: ios
+          - target: android64
+          - target: android32
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: geode-sdk/build-geode-mod-docker@main
+        with:
+          target: ${{ matrix.target }}
+          sdk: given
+          upload: true
