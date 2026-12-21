@@ -11,8 +11,8 @@ class $modify(LunaFWCPlayLayer, PlayLayer) {
         int64_t m_frameCounter = 0;
     };
 
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) {
             return false;
         }
 
@@ -64,7 +64,8 @@ class $modify(LunaFWCBaseGameLayer, GJBaseGameLayer) {
     void handleButton(bool down, int button, bool isPlayer1) {
         GJBaseGameLayer::handleButton(down, button, isPlayer1);
 
-        if (auto playLayer = typeinfo_cast<LunaFWCPlayLayer*>(this)) {
+        if (auto playLayerBase = typeinfo_cast<PlayLayer*>(this)) {
+            auto playLayer = static_cast<LunaFWCPlayLayer*>(playLayerBase);
             int64_t frame = playLayer->m_fields->m_frameCounter++;
             auto& engine = FrameWindowEngine::get();
             engine.recordInput(frame, this->m_gameState.m_levelTime, button, down, !isPlayer1);
