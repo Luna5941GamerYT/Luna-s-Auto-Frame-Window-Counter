@@ -1,7 +1,10 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
+#include <Geode/utils/file.hpp>
 #include "FrameWindowEngine.hpp"
+#include "MacroImporter.hpp"
 
 using namespace geode::prelude;
 
@@ -75,5 +78,69 @@ class $modify(LunaFWCBaseGameLayer, GJBaseGameLayer) {
                 playLayer->updateHUD();
             }
         }
+    }
+};
+
+class $modify(LunaFWCPauseLayer, PauseLayer) {
+    struct Fields {
+        EventListener<file::PickTask> m_pickListener;
+    };
+
+    void customSetup() {
+        PauseLayer::customSetup();
+
+        auto menu = this->getChildByID("right-button-menu");
+        if (!menu) return;
+
+        auto sprite = CCSprite::createWithSpriteFrameName("GJ_folderBtn_001.png");
+        if (!sprite) {
+            sprite = CCSprite::create();
+        }
+        auto btn = CCMenuItemSpriteExtra::create(
+            sprite,
+            this,
+            menu_selector(LunaFWCPauseLayer::onImportMacro)
+        );
+        btn->setID("luna-import-macro-btn"_spr);
+        menu->addChild(btn);
+        menu->updateLayout();
+    }
+
+    void onImportMacro(CCObject*) {
+        file::FilePickOptions options;
+        options.filters.push_back({
+            "Macro Files",
+            {"*.gdr", "*.gdr2", "*.json"}
+        });
+
+        m_fields->m_pickListener.bind([](file::PickResult::Value* result) {
+            if (!result || !result->isOk()) return;
+            auto picked = result->unwrap();
+            if (picked.empty()) return;
+
+            auto path = std::get<std::filesystem::path>(picked);
+            ImportedMacro macro;
+            std::string error;
+            if (!MacroImporter::loadFromFile(path, macro, error)) {
+                FLAlertLayer::create("Macro Import Failed", error, "OK")->show();
+                return;
+            }
+
+            auto& engine = FrameWindowEngine::get();
+            engine.setTargetTPS(static_cast<int>(macro.framerate));
+            engine.loadMacro(macro.inputs);
+
+            if (auto playLayerBase = typeinfo_cast<PlayLayer*>(GJBaseGameLayer::get())) {
+                static_cast<LunaFWCPlayLayer*>(playLayerBase)->updateHUD();
+            }
+
+            FLAlertLayer::create(
+                "Macro Imported",
+                fmt::format("Loaded {} inputs from {}.", macro.inputs.size(), macro.name),
+                "OK"
+            )->show();
+        });
+
+        m_fields->m_pickListener.setFilter(file::pick(file::PickMode::OpenFile, options));
     }
 };
