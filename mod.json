@@ -1,0 +1,103 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "luna5941gameryt.auto-frame-window-counter",
+    "name": "Luna's Auto Frame Window Counter",
+    "version": "v1.0.0",
+    "developers": ["Luna5941GamerYT"],
+    "description": "Automatically measures, buckets, and displays frame windows and frame perfects across all platforms.",
+    "tags": ["utility", "gameplay", "interface"],
+    "settings": {
+        "scan-header": {
+            "type": "title",
+            "name": "Scan Settings"
+        },
+        "target-tps": {
+            "name": "Target TPS",
+            "description": "Reference physics tick rate used for frame window calculation.",
+            "type": "int",
+            "default": 240,
+            "min": 60,
+            "max": 480
+        },
+        "scan-accuracy": {
+            "name": "Scan Accuracy",
+            "description": "Trade-off between scan speed and probing precision.",
+            "type": "string",
+            "default": "Balanced",
+            "one-of": ["Fast", "Balanced", "Accurate", "Deep"]
+        },
+        "max-probe-frames": {
+            "name": "Max Probe Offset (Frames)",
+            "description": "Maximum frames forward/backward to probe around each input.",
+            "type": "int",
+            "default": 15,
+            "min": 1,
+            "max": 60
+        },
+        "show-estimate-while-scanning": {
+            "name": "Live Estimate While Scanning",
+            "description": "Update bucket counts in real time as clicks are analyzed.",
+            "type": "bool",
+            "default": true
+        },
+        "show-cbf-decimals": {
+            "name": "Show Decimal Windows (CBF)",
+            "description": "Display sub-frame decimal precision (e.g., 3.313f) when available.",
+            "type": "bool",
+            "default": false
+        },
+        "look-header": {
+            "type": "title",
+            "name": "Look & HUD"
+        },
+        "show-live-hud": {
+            "name": "Show Live HUD",
+            "description": "Display the frame window bucket counter during gameplay and replays.",
+            "type": "bool",
+            "default": true
+        },
+        "hud-preset": {
+            "name": "HUD Preset",
+            "description": "Visual style preset for the frame window counter overlay.",
+            "type": "string",
+            "default": "Modern",
+            "one-of": ["Modern", "Classic", "Compact"]
+        },
+        "hud-scale": {
+            "name": "HUD Scale",
+            "description": "Scale multiplier for the on-screen counter label.",
+            "type": "float",
+            "default": 0.6,
+            "min": 0.25,
+            "max": 1.5
+        },
+        "show-floating-click-numbers": {
+            "name": "Floating Click Numbers",
+            "description": "Show the frame window number briefly on each click during replay.",
+            "type": "bool",
+            "default": true
+        },
+        "tools-header": {
+            "type": "title",
+            "name": "Tools"
+        },
+        "count-releases": {
+            "name": "Count Releases",
+            "description": "Include button releases in addition to presses in the total count.",
+            "type": "bool",
+            "default": false
+        },
+        "auto-save-results": {
+            "name": "Auto-Save Scan Results",
+            "description": "Save analyzed click windows to the mod config folder automatically.",
+            "type": "bool",
+            "default": true
+        }
+    }
+}
