@@ -32,7 +32,7 @@ jobs:
           upload: true
 
   merge:
-    name: Merge into geode file
+    name: Merge Universal Package
     needs: build
     runs-on: ubuntu-latest
     steps:
